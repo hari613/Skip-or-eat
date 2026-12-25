@@ -7,10 +7,14 @@ import 'package:file_selector/file_selector.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:xml/xml.dart';
 
 // Only this account can upload menus. Change it in firestore.rules too.
 const managerEmail = 'harikrishnakb336@gmail.com';
+
+// Google's TEST banner. Use your own ad unit ID only for the public release.
+const bannerId = 'ca-app-pub-3940256099942544/6300978111';
 
 const meals = ['Breakfast', 'Lunch', 'Snacks', 'Dinner'];
 // Today's choice closes at this hour (24-hour clock).
@@ -29,6 +33,7 @@ Future<void> main() async {
       projectId: 'skiporeat',
     ),
   );
+  MobileAds.instance.initialize();
   runApp(MaterialApp(
     title: 'SkipOrEat',
     debugShowCheckedModeBanner: false,
@@ -44,7 +49,8 @@ String dateKey(DateTime d) => d.toIso8601String().substring(0, 10);
 
 class GlassPage extends StatelessWidget {
   const GlassPage({super.key, required this.title, required this.children,
-      this.actions});
+      this.actions, this.banner = false});
+  final bool banner;
   final String title;
   final List<Widget> children;
   final List<Widget>? actions;
@@ -52,6 +58,7 @@ class GlassPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
         extendBodyBehindAppBar: true,
+        bottomNavigationBar: banner ? const AdBanner() : null,
         appBar: AppBar(
             title: Text(title),
             backgroundColor: Colors.transparent,
@@ -165,6 +172,47 @@ class Pill extends StatelessWidget {
 }
 
 const heading = TextStyle(fontSize: 22, fontWeight: FontWeight.bold);
+
+class AdBanner extends StatefulWidget {
+  const AdBanner({super.key});
+
+  @override
+  State<AdBanner> createState() => _AdBannerState();
+}
+
+class _AdBannerState extends State<AdBanner> {
+  late final BannerAd ad;
+  bool loaded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    ad = BannerAd(
+      adUnitId: bannerId,
+      size: AdSize.banner,
+      request: const AdRequest(),
+      listener: BannerAdListener(
+        onAdLoaded: (_) {
+          if (mounted) setState(() => loaded = true);
+        },
+        onAdFailedToLoad: (failed, error) => failed.dispose(),
+      ),
+    )..load();
+  }
+
+  @override
+  void dispose() {
+    ad.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => loaded
+      ? SafeArea(
+          child: SizedBox(height: 50, child: Center(
+              child: SizedBox(width: 320, height: 50, child: AdWidget(ad: ad)))))
+      : const SizedBox.shrink();
+}
 
 // ---------- Login ----------
 
@@ -369,6 +417,7 @@ class _StudentPageState extends State<StudentPage> {
         builder: (context, mine) {
           final data = mine.data?.data();
           return GlassPage(
+              banner: true,
               title: dayNames[date.weekday - 1],
               actions: const [LogoutButton()],
               children: [
