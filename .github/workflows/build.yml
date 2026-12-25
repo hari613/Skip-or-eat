@@ -5,7 +5,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - run: git clone https://github.com/hari613/Skip-or-eat.git .
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
