@@ -19,7 +19,7 @@ jobs:
           sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/><application|' android/app/src/main/AndroidManifest.xml
           sed -i 's|</application>|<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-1898355867576032~3902017602"/></application>|' android/app/src/main/AndroidManifest.xml
       - run: |
-          printf '\nandroid {\n  lint {\n    checkReleaseBuilds = false\n  }\n}\n' >> android/app/build.gradle.kts
+          printf '\nandroid {\n  lint {\n    checkReleaseBuilds = false\n  }\n  buildTypes {\n    getByName("release") {\n      isMinifyEnabled = false\n      isShrinkResources = false\n    }\n  }\n}\n' >> android/app/build.gradle.kts
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
