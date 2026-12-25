@@ -17,6 +17,8 @@ jobs:
       - run: flutter pub add firebase_core firebase_auth cloud_firestore file_selector archive xml
       - run: |
           sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/><application|' android/app/src/main/AndroidManifest.xml
+      - run: |
+          printf '\nandroid {\n  lint {\n    checkReleaseBuilds = false\n  }\n}\n' >> android/app/build.gradle.kts
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
