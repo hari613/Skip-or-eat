@@ -14,9 +14,10 @@ jobs:
         with:
           channel: stable
       - run: flutter create --org io.github.hari613 --project-name skiporeat --platforms android .
-      - run: flutter pub add firebase_core firebase_auth cloud_firestore file_selector archive xml
+      - run: flutter pub add firebase_core firebase_auth cloud_firestore file_selector archive xml google_mobile_ads
       - run: |
           sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/><application|' android/app/src/main/AndroidManifest.xml
+          sed -i 's|</application>|<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-1898355867576032~3902017602"/></application>|' android/app/src/main/AndroidManifest.xml
       - run: |
           printf '\nandroid {\n  lint {\n    checkReleaseBuilds = false\n  }\n}\n' >> android/app/build.gradle.kts
       - run: flutter build apk --release
